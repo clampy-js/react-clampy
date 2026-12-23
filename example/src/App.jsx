@@ -3,16 +3,16 @@ import React, { useState } from "react";
 import Clampy from "@clampy-js/react-clampy";
 
 function App() {
-  const [count, setCount] = useState(5);
+  const [count, setCount] = useState(2);
 
   return (
     <div className="App">
-      <h1>clampySize: {count}</h1>
-      <button onClick={() => setCount(count + 1)}>+</button>
+      <h1>clampSize: {count}</h1>
+      <button onClick={() => setCount(count + 1)}>Show one more line</button>
       <button disabled={count === 1} onClick={() => setCount(count - 1)}>
-        -
+        Show one fewer line
       </button>
-      <Clampy clampSize={count.toString()}>
+      <Clampy id="clampy-demo" clampSize={count.toString()}>
         Quisque pellentesque dui sit amet nisl sollicitudin faucibus. Ut est
         mauris, vestibulum ullamcorper feugiat consectetur, ullamcorper eu
         lorem. Mauris congue convallis felis sit amet scelerisque. Etiam sed

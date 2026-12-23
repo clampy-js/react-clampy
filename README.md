@@ -2,7 +2,7 @@
 
 React component that clamps the content of an element by adding an ellipsis to it if the content inside is too long.
 
-[![Build Status](https://img.shields.io/travis/clampy-js/react-clampy.svg)](https://travis-ci.org/clampy-js/react-clampy)
+[![CI](https://github.com/clampy-js/react-clampy/actions/workflows/ci.yml/badge.svg)](https://github.com/clampy-js/react-clampy/actions/workflows/ci.yml)
 [![GitHub issues](https://img.shields.io/github/issues/clampy-js/react-clampy.svg)](https://github.com/clampy-js/react-clampy/issues)
 [![GitHub license](https://img.shields.io/npm/l/@clampy-js/react-clampy)](https://github.com/clampy-js/react-clampy/blob/master/LICENSE)
 [![npm](https://img.shields.io/npm/dt/@clampy-js/react-clampy.svg)](https://www.npmjs.com/package/@clampy-js/react-clampy)
@@ -24,7 +24,7 @@ import React, { Component } from 'react'
 
 import Clampy from '@clampy-js/react-clampy'
 
-class Clampy extends Component {
+class Example extends Component {
   render () {
     return (
       <Clampy clampSize="2">My long text to clamp</Clampy>
