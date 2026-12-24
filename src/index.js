@@ -1,51 +1,60 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState
+} from "react";
 import PropTypes from "prop-types";
-import * as clampy_ from "@clampy-js/clampy/dist/clampy.umd.js";
+import { clamp } from "@clampy-js/clampy";
 import * as elementResizeDetectorMaker_ from "element-resize-detector";
 
 const elementResizeDetectorMaker =
   elementResizeDetectorMaker_.default || elementResizeDetectorMaker_;
-const clampy = clampy_.default || clampy_;
 
-function Clampy(props) {
+function Clampy({ children, clampSize, truncationChar, splitOnChars, ...rest }) {
   const [opacity, setOpacity] = useState(0);
-  let containerRef = useRef(null);
-  let initialContent;
-  if (!initialContent) {
-    initialContent = props.children;
-  }
+  const containerRef = useRef(null);
+  const originalHTMLRef = useRef(null);
 
-  let resizeDetector = elementResizeDetectorMaker({ strategy: "scroll" });
-
-  const onResize = useCallback(() => {
-    truncate();
-  }, [truncate]);
+  // Clampy mutates the element. Keep the React-rendered HTML so a resize can
+  // re-clamp the complete content instead of trying to clamp an already-cut
+  // string.
+  useLayoutEffect(() => {
+    if (containerRef.current) {
+      originalHTMLRef.current = containerRef.current.innerHTML;
+    }
+  }, [children]);
 
   const truncate = useCallback(() => {
     const options = {
-      clamp: props.clampSize,
-      truncationChar: props.truncationChar,
-      splitOnChars: props.splitOnChars,
-      // truncationHTML: truncationHTML,
+      clamp: clampSize,
+      truncationChar,
+      splitOnChars,
       // Clampy will try to use native clamp if available in the browser
       // however this can leads to unexpected results so we need to explicitely
       // disable it.
       useNativeClamp: false
     };
 
-    if (initialContent && containerRef.current) {
-      containerRef.current.innerHTML = initialContent;
-    }
     if (containerRef.current) {
+      if (originalHTMLRef.current !== null) {
+        containerRef.current.innerHTML = originalHTMLRef.current;
+      }
       setOpacity(0);
-      clampy.clamp(containerRef.current, options);
+      clamp(containerRef.current, options);
       setOpacity(1);
     }
-  }, [initialContent, props.clampSize, props.truncationChar, props.splitOnChars]);
+  }, [clampSize, splitOnChars, truncationChar]);
+
+  const onResize = useCallback(() => {
+    truncate();
+  }, [truncate]);
 
   useEffect(() => {
     truncate();
 
+    const resizeDetector = elementResizeDetectorMaker({ strategy: "scroll" });
     resizeDetector.listenTo(containerRef.current, () => {
       truncate();
     });
@@ -55,18 +64,17 @@ function Clampy(props) {
     return () => {
       //   cleanup
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      resizeDetector.removeAllListeners(containerRef.current);
+      if (containerRef.current) {
+        resizeDetector.removeAllListeners(containerRef.current);
+      }
       window.removeEventListener("resize", onResize);
     };
-  }, [containerRef, onResize, resizeDetector, truncate]);
+  }, [onResize, truncate]);
 
   return React.createElement(
     "div",
-    {
-      ref: containerRef,
-      style: { opacity: opacity }
-    },
-    props.children
+    { ...rest, ref: containerRef, style: { ...rest.style, opacity: opacity } },
+    children
   );
 }
 

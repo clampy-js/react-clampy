@@ -5,9 +5,18 @@ body {
 }
 
 .App {
-  width: 300px;
-  border: 1px solid #ccc;
-  padding: 5px;
-  margin: 15px;
+  max-width: 42rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+#clampy-demo {
+  width: 20rem;
+  margin-top: 1rem;
+  line-height: 1.5rem;
+}
+
+button {
+  margin-right: 0.5rem;
 }
 
