@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
+    branches: [master]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -11,17 +13,31 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
         with:
-          version: 10.8.1
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm verify:package
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:browser
+      - name: Pack and verify
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/npm-package"
+          pnpm pack --pack-destination "$RUNNER_TEMP/npm-package" --config.ignore-scripts=true
+          archive="$RUNNER_TEMP/npm-package/clampy-js-react-clampy-$(node -p 'require("./package.json").version').tgz"
+          pnpm verify:package "$archive"
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: ${{ steps.archive.outputs.path }}
+          if-no-files-found: error

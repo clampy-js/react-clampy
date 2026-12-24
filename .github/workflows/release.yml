@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.repository == 'clampy-js/react-clampy'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Expected tag v$version, got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+
+  verify:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+
+  stage:
+    name: Stage on npm
+    needs: verify
+    if: github.repository == 'clampy-js/react-clampy'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package
+      - name: Stage the verified tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/npm-package/clampy-js-react-clampy-${GITHUB_REF_NAME#v}.tgz"
+          npm stage publish "$archive" --access public --ignore-scripts
+          echo 'Approve the release on npmjs.com under Account Settings → Staged Packages.' >> "$GITHUB_STEP_SUMMARY"

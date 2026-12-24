@@ -1,6 +1,6 @@
 {
   "name": "@clampy-js/react-clampy",
-  "version": "1.0.0",
+  "version": "1.3.1",
   "description": "React component that clamps the content of an element by adding an ellipsis to it if the content inside is too long.",
   "author": "alexandremoore",
   "license": "MIT",
