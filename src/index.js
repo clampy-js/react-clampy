@@ -12,10 +12,15 @@ import * as elementResizeDetectorMaker_ from "element-resize-detector";
 const elementResizeDetectorMaker =
   elementResizeDetectorMaker_.default || elementResizeDetectorMaker_;
 
-function Clampy({ children, clampSize, truncationChar, splitOnChars, ...rest }) {
+function Clampy({ children, clampSize, truncationChar, splitOnChars, search, reportDidClamp, onDidClamp, ...rest }) {
   const [opacity, setOpacity] = useState(0);
   const containerRef = useRef(null);
   const originalHTMLRef = useRef(null);
+  const onDidClampRef = useRef(onDidClamp);
+
+  useLayoutEffect(() => {
+    onDidClampRef.current = onDidClamp;
+  }, [onDidClamp]);
 
   // Clampy mutates the element. Keep the React-rendered HTML so a resize can
   // re-clamp the complete content instead of trying to clamp an already-cut
@@ -36,16 +41,19 @@ function Clampy({ children, clampSize, truncationChar, splitOnChars, ...rest }) 
       // disable it.
       useNativeClamp: false
     };
+    if (search !== undefined) options.search = search;
+    if (reportDidClamp === true) options.reportDidClamp = true;
 
     if (containerRef.current) {
       if (originalHTMLRef.current !== null) {
         containerRef.current.innerHTML = originalHTMLRef.current;
       }
       setOpacity(0);
-      clamp(containerRef.current, options);
+      const result = clamp(containerRef.current, options);
       setOpacity(1);
+      if (reportDidClamp === true) onDidClampRef.current?.(result.didClamp);
     }
-  }, [clampSize, splitOnChars, truncationChar]);
+  }, [clampSize, splitOnChars, truncationChar, search, reportDidClamp]);
 
   const onResize = useCallback(() => {
     truncate();
@@ -82,7 +90,10 @@ Clampy.propTypes = {
   children: PropTypes.node,
   clampSize: PropTypes.string,
   truncationChar: PropTypes.string,
-  splitOnChars: PropTypes.array
+  splitOnChars: PropTypes.array,
+  search: PropTypes.oneOf(["linear", "binary"]),
+  reportDidClamp: PropTypes.bool,
+  onDidClamp: PropTypes.func
 };
 
 Clampy.defaultProps = {

@@ -33,6 +33,16 @@ class Example extends Component {
 }
 ```
 
+### Opt into faster search or truncation reporting
+
+```jsx
+<Clampy clampSize="2" search="binary" reportDidClamp onDidClamp={setDidClamp}>
+  {text}
+</Clampy>
+```
+
+Use `search="binary"` for plain text whose height cannot increase as it gets shorter. The default is linear search. Set `reportDidClamp` to call `onDidClamp` with a boolean after each clamp, including on resize. You can use either option independently.
+
 ## License
 
 MIT © [alexandremoore](https://github.com/alexandremoore)
