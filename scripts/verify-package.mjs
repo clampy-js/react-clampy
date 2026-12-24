@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,10 +21,13 @@ const runPnpm = (args, cwd) => {
 };
 
 try {
-  // Build separately (CI runs pnpm build first). Ignore pack lifecycle scripts
-  // here so this verifier can itself run on Node 18 even though Vite 8 builds
-  // require newer Node APIs.
-  runPnpm(["pack", `--pack-destination=${temp}`, "--config.ignore-scripts=true"], root);
+  const archive = process.argv[2];
+  if (archive) {
+    copyFileSync(archive, join(temp, basename(archive)));
+  } else {
+    // Build separately so the archive check can also run on Node 18.
+    runPnpm(["pack", `--pack-destination=${temp}`, "--config.ignore-scripts=true"], root);
+  }
   const archiveName = readdirSync(temp).find((entry) => entry.endsWith(".tgz"));
   if (!archiveName) throw new Error(`No packed archive was created in ${temp}`);
 

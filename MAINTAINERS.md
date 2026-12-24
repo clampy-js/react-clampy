@@ -18,17 +18,16 @@ pnpm audit
 files `dist/index.js` (CommonJS) and `dist/index.es.js` (ES module), while
 React, ReactDOM, and prop-types remain peer dependencies and are externalized.
 
-## Release status
+## Stage an npm release
 
-The local package metadata still says `1.0.0`, while npm latest is `1.3.0`.
-This is a historical version mismatch observed during modernization. No tag,
-release staging, or npm publish was performed. The core project's npm OIDC
-configuration was not verified, so this wrapper should not be assumed to be
-publishable until that setup is checked separately.
+Configure the npm trusted publisher for `clampy-js/react-clampy` with workflow
+`release.yml` and environment `npm`. Leave direct `npm publish` disabled.
+In GitHub, the `npm` environment allows deployments from `v*` tags only.
 
-There is intentionally no publish workflow in this change. A future release
-should first decide the version, verify npm trusted publishing/OIDC, inspect the
-packed archive, and obtain maintainer approval before publishing.
+Merge the version change into `master`, then push a tag that matches
+`package.json`, such as `v1.3.1`. GitHub Actions tests and stages the exact
+archive from CI. To make it public, open **Account Settings → Staged Packages**
+on npmjs.com and approve the version with 2FA.
 
 ## Audit follow-up
 
