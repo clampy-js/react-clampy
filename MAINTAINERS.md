@@ -32,12 +32,9 @@ packed archive, and obtain maintainer approval before publishing.
 
 ## Audit follow-up
 
-`pnpm audit` reported one high-severity transitive development-tool finding:
-`parse5@7.3.0`, reached through `jsdom`, has GHSA-wp8c-jm64-5g84 / CVE-2026-133245
-and is fixed in `parse5 >=8.1.1`. It is not part of the published runtime
-archive. Keep this in the release checklist and address it through compatible
-dependency updates; do not force major updates solely to make the audit output
-empty.
-
-The production dependency audit is currently clean (0 vulnerabilities across 9
-runtime dependencies).
+The test-only `parse5` finding (GHSA-wp8c-jm64-5g84 / CVE-2026-133245) was
+resolved by pinning `jsdom` to 31.3.0, which brings `parse5 >=8.1.1`. The
+production dependency audit is also clean (0 vulnerabilities across 9 runtime
+dependencies). Keep future audit findings in the release checklist and address
+them through compatible dependency updates; do not force major updates solely
+to make the audit output empty.
