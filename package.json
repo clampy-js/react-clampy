@@ -52,7 +52,7 @@
     "dist"
   ],
   "dependencies": {
-    "@clampy-js/clampy": "1.0.11",
+    "@clampy-js/clampy": "2.0.0",
     "element-resize-detector": "1.1.15"
   }
 }
